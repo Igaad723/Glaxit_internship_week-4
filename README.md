@@ -1,237 +1,268 @@
-# Quote Scraping and Data Cleaning # Quote Scraping and Text Cleaning Project
+# Sentiment Analysis through Qoute Scrapping and Data Cleaning
 
 ## Introduction
 
-This project was created to understand the basics of web scraping and text preprocessing using Python. The main idea is to collect quotes from a website, clean the collected data, and save it in a format that can be used for further analysis or machine learning tasks.
+This project was developed to learn the basics of web scraping, text preprocessing, and sentiment analysis using Python. The project starts by collecting quotes from a website, then cleans the collected text, and finally applies a machine learning model to predict the sentiment of each quote.
 
-Instead of putting everything into a single script, the project is divided into three separate files. Each file has its own responsibility, which makes the code easier to understand, maintain, and improve in the future.
+Instead of writing everything in one file, the project is divided into different Python files, where each file performs a specific task. This makes the project easier to understand, organize, and maintain.
 
 ---
 
-## Project Structure
+# Project Structure
 
-```
+```text
 Project Folder/
 │
 ├── crawler.py
 ├── utilities.py
 ├── cleaner.py
+├── sentiment_classifier.py
 │
 ├── data/
 │   ├── crawled_posts.csv
-│   └── clean_posts.csv
+│   ├── clean_posts.csv
+│   └── sentiment_output.csv
 │
 └── README.md
 ```
 
 ---
 
-# About the Files
+# Project Files
 
-## 1. crawler.py
+## crawler.py
 
-This file is responsible for collecting data from the website.
+This file is responsible for collecting quotes from the **Quotes to Scrape** website.
 
-It visits each page of the Quotes to Scrape website, extracts the quote text, removes duplicate entries, and stores the results in a CSV file. It also keeps track of the page number where each quote was found.
+It automatically visits every page, extracts the quote text, removes duplicate entries, and stores the collected data in a CSV file. It also records the page number from which each quote was collected.
 
-### What it does:
+**Output**
 
-* Connects to the website.
-* Visits multiple pages automatically.
-* Extracts quote text.
-* Avoids duplicate quotes.
-* Saves the collected data in a CSV file.
-
-### Output:
-
-```
+```text
 data/crawled_posts.csv
 ```
 
 ---
 
-## 2. utilities.py
+## utilities.py
 
-This file contains small helper functions used for cleaning text.
+This file contains helper functions used during text cleaning.
 
-Instead of writing the same cleaning code multiple times, these functions can be reused whenever needed.
+The functions are written separately so they can be reused whenever needed instead of writing the same code multiple times.
 
-### Available functions:
+The available functions include:
 
-* Remove links from text.
-* Remove HTML tags.
-* Remove emojis and special characters.
-* Convert text to lowercase.
-* Remove very short sentences.
+* Removing links
+* Removing HTML tags
+* Removing emojis and special characters
+* Converting text to lowercase
+* Removing very short sentences
 
-Keeping these functions in a separate file makes the project more organized and easier to update.
+Keeping these functions in a separate file makes the project cleaner and more organized.
 
 ---
 
-## 3. cleaner.py
+## cleaner.py
 
-This file takes the scraped data and performs text cleaning.
+This file reads the scraped dataset and performs text preprocessing.
 
-It reads the CSV file created by `crawler.py`, uses functions from `utilities.py` to clean the text, and saves the cleaned version as a new CSV file.
+It imports the cleaning functions from `utilities.py`, applies them to the text, and saves a cleaned version of the dataset.
 
-### Input:
+**Input**
 
-```
+```text
 data/crawled_posts.csv
 ```
 
-### Output:
+**Output**
 
-```
+```text
 data/clean_posts.csv
 ```
 
-This approach keeps the original scraped data unchanged while creating a cleaner version for future use.
+The original data remains unchanged, while a cleaned dataset is created for further processing.
+
+---
+
+## sentiment_classifier.py
+
+This file performs the sentiment analysis part of the project.
+
+First, it reads the cleaned dataset. Since the quotes do not already contain sentiment labels, TextBlob is used to estimate whether each quote is positive, negative, or neutral.
+
+The text is then converted into numerical features using TF-IDF Vectorization. After that, the dataset is divided into training and testing sets, and a Multinomial Naive Bayes model is trained to classify the sentiment of the quotes.
+
+Finally, the predicted sentiment and confidence score for each quote are saved in a new CSV file.
+
+**Output**
+
+```text
+data/sentiment_output.csv
+```
 
 ---
 
 # How the Project Works
 
-The overall workflow is simple:
+The project follows a simple workflow.
 
-```
-Website
-   │
-   ▼
+```text
+Quotes Website
+      │
+      ▼
 crawler.py
-   │
-   ▼
+      │
+      ▼
 crawled_posts.csv
-   │
-   ▼
-utilities.py
-   │
-   ▼
+      │
+      ▼
 cleaner.py
-   │
-   ▼
+      │
+      ▼
 clean_posts.csv
+      │
+      ▼
+sentiment_classifier.py
+      │
+      ▼
+sentiment_output.csv
 ```
 
-First, the data is collected from the website. Then, the text is cleaned and prepared for further processing.
+Each step depends on the output generated by the previous step.
 
 ---
 
-# Tools and Libraries Used
+# Libraries Used
 
-This project uses a few popular Python libraries:
+The following Python libraries were used in this project:
 
-### requests
+* requests
+* BeautifulSoup
+* pandas
+* re
+* os
+* scikit-learn
+* textblob
 
-Used to connect to the website and download its content.
-
-### BeautifulSoup
-
-Used to read the HTML structure of the webpage and extract the required information.
-
-### pandas
-
-Used for reading, managing, and saving CSV files.
-
-### re
-
-Used for text cleaning through regular expressions.
-
-### os
-
-Used to create folders and manage file paths.
+Each library was chosen because it provides useful tools for data collection, cleaning, or machine learning.
 
 ---
 
-# How to Use the Project
+# Installation
+
+Install all the required libraries before running the project.
+
+```bash
+pip install requests beautifulsoup4 pandas scikit-learn textblob
+```
+
+After installing TextBlob, download its required data using:
+
+```bash
+python -m textblob.download_corpora
+```
+
+---
+
+# Running the Project
+
+Run the files in the following order.
 
 ### Step 1
 
-Install the required libraries:
-
+```bash
+python crawler.py
 ```
-pip install requests beautifulsoup4 pandas
+
+This creates:
+
+```text
+data/crawled_posts.csv
 ```
 
 ### Step 2
 
-Run the crawler:
-
-```
-python crawler.py
+```bash
+python cleaner.py
 ```
 
-This will collect the quotes and create:
+This creates:
 
-```
-data/crawled_posts.csv
+```text
+data/clean_posts.csv
 ```
 
 ### Step 3
 
-Run the cleaner:
-
-```
-python cleaner.py
+```bash
+python sentiment_classifier.py
 ```
 
-This will clean the text and create:
+This creates:
 
-```
-data/clean_posts.csv
+```text
+data/sentiment_output.csv
 ```
 
 ---
 
 # Sample Output
 
-### Scraped Data
+### Crawled Data
 
 | Text          | Page |
 | ------------- | ---- |
-| Quote text    | 1    |
-| Another quote | 2    |
+| Example quote | 1    |
 
 ### Cleaned Data
 
-The cleaned file contains the same information, but unwanted special characters and emojis are removed.
+| Text          | Page |
+| ------------- | ---- |
+| Example quote | 1    |
+
+### Sentiment Output
+
+| Post          | Sentiment | Confidence |
+| ------------- | --------- | ---------- |
+| Example quote | Positive  | 0.94       |
 
 ---
 
 # What I Learned
 
-Working on this project gave me practical experience with several important Python concepts.
+This project helped me understand how different parts of a data processing pipeline work together.
 
-Some of the things I learned include:
+Some of the main things I learned include:
 
-* How web scraping works.
-* Sending HTTP requests.
-* Extracting information from HTML pages.
-* Working with CSV files using pandas.
-* Cleaning text data using regular expressions.
-* Organizing code into separate modules.
-* Building a simple data processing pipeline.
-
-I also learned that dividing a project into smaller files makes the code easier to understand and maintain.
+* Collecting data from websites using web scraping.
+* Extracting useful information from HTML pages.
+* Reading and writing CSV files with pandas.
+* Cleaning and preprocessing text data.
+* Organizing a project into multiple Python modules.
+* Converting text into numerical features using TF-IDF.
+* Training a basic sentiment classification model.
+* Testing and evaluating a machine learning model using accuracy and classification metrics.
+* Generating predictions along with confidence scores.
 
 ---
 
 # Challenges Faced
 
-While working on this project, I came across a few challenges.
+While working on this project, I encountered a few challenges.
 
-* Understanding the structure of the website before extracting data.
-* Handling multiple pages during scraping.
-* Making sure duplicate quotes were not stored.
-* Cleaning text without affecting useful information.
-* Managing input and output files properly.
+* Understanding the structure of the website before scraping the data.
+* Preventing duplicate quotes from being saved.
+* Cleaning text without removing useful information.
+* Preparing text for machine learning.
+* Installing and configuring the required Python libraries.
+* Understanding how the sentiment classifier works and how to evaluate its performance.
 
-Most of these issues were solved through testing and small improvements to the code.
+These challenges were solved by testing the code step by step and making small improvements throughout the project.
 
 ---
 
 # Conclusion
 
-This project is a simple but practical example of a data collection and preprocessing pipeline using Python. It starts by collecting data from a website, processes and cleans the text, and produces a dataset that can be used for further analysis.
+This project combines web scraping, text preprocessing, and machine learning into a single workflow. It begins with collecting data from a website, then cleans the collected text, and finally predicts the sentiment of each quote using a machine learning model.
 
-By separating the work into `crawler.py`, `utilities.py`, and `cleaner.py`, the project stays organized and easy to manage. It also provides a good foundation for learning web scraping, text preprocessing, and basic data handling in Python.
+Overall, the project provided practical experience with Python programming, data handling, natural language processing, and introductory machine learning concepts. It also showed the importance of organizing code into separate modules, making the project easier to understand and extend in the future.
